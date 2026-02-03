@@ -19,6 +19,10 @@
 #include <globals.h>
 #include <nvs_flash.h>
 
+#ifdef HAS_GLASS2_HUD
+#include "core/glass2_hud.h"
+#endif
+
 #define WIFI_ATK_NAME "BruceAttack"
 extern bool showHiddenNetworks;
 
@@ -237,6 +241,12 @@ void wifi_atk_menu() {
     if (scanAtks) {
         int nets;
         displayTextLine("Scanning..");
+#ifdef HAS_GLASS2_HUD
+        glass2HUD.setModule("WiFi Scanner");
+        glass2HUD.setScanning(true);
+        glass2HUD.setAction("Scanning Networks");
+        glass2HUD.update();
+#endif
         // include hidden networks in the scan depending on toggle
         nets = WiFi.scanNetworks(false, showHiddenNetworks);
         ap_records.clear();
@@ -297,6 +307,13 @@ void wifi_atk_menu() {
                                    );
                                }});
         }
+
+#ifdef HAS_GLASS2_HUD
+        glass2HUD.setScanning(false);
+        glass2HUD.setWifiAPCount(nets);
+        glass2HUD.setAction("Found " + String(nets) + " networks");
+        glass2HUD.update();
+#endif
 
         addOptionToMainMenu();
 

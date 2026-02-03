@@ -156,6 +156,10 @@ volatile int tftHeight = VECTOR_DISPLAY_DEFAULT_WIDTH;
 #include "modules/rf/rf_utils.h"                 // for initCC1101once
 #include <Wire.h>
 
+#ifdef HAS_GLASS2_HUD
+#include "core/glass2_hud.h"
+#endif
+
 /*********************************************************************
  **  Function: begin_storage
  **  Config LittleFS and SD storage
@@ -448,6 +452,17 @@ void setup() {
     init_clock();
     init_led();
 
+#ifdef HAS_GLASS2_HUD
+    // Initialize Glass2 HUD
+    if (glass2HUD.begin(GROVE_SDA, GROVE_SCL)) {
+        glass2HUD.setModule("BRUCE");
+        glass2HUD.setAction("System Ready");
+        Serial.println("[Glass2] HUD initialized and ready");
+    } else {
+        Serial.println("[Glass2] HUD initialization failed");
+    }
+#endif
+
     options.reserve(20); // preallocate some options space to avoid fragmentation
 
     // Set WiFi country to avoid warnings and ensure max power
@@ -526,6 +541,11 @@ void loop() {
     }
 #endif
     tft.fillScreen(bruceConfig.bgColor);
+
+#ifdef HAS_GLASS2_HUD
+    // Update Glass2 HUD
+    glass2HUD.update();
+#endif
 
     mainMenu.begin();
     delay(1);
